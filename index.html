@@ -3,221 +3,832 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HealthPulse - Muhammad Adhinan | Health Monitoring Dashboard</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://tailwindcss.com"></script>
-
-  <!-- Font Awesome Icons -->
-  <link
-    rel="stylesheet"
-    href="https://cloudflare.com"
-  />
-
-  <!-- Chart.js -->
-  <script src="https://jsdelivr.net"></script>
-
-  <!-- Google Font: Inter -->
-  <link
-    href="https://googleapis.com"
-    rel="stylesheet"
-  />
-
+  <title>GRAPHX PULSE | Graphene Performance & Recovery Band</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0f131a;
+      --surface-2: #161c26;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #8b98ae;
+      --recovery: #10b981;
+      --strain: #38bdf8;
+      --sleep: #a78bfa;
+      --alert: #f59e0b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 9, 13, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 70px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--recovery);
+      box-shadow: 0 0 12px var(--recovery);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--recovery);
+      color: #04130d;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 72px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.12), transparent 42%),
+        radial-gradient(circle at 15% 75%, rgba(56, 189, 248, 0.08), transparent 40%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--recovery);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 4.3vw, 3.45rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .band-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .band-specs strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .band-specs span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Interactive App Dashboard Mockup */
+    .app-shell {
+      background: linear-gradient(180deg, #131822 0%, #0b0e14 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75);
+    }
+
+    .app-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .band-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--recovery);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Mode Selector inside App */
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* Circular Gauges */
+    .rings-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .ring-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 8px;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 84px;
+      height: 84px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 7;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+
+    .ring-val {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .ring-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Graphene Biomarker Strip */
+    .bio-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .bio-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bio-item span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .bio-item strong {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .delta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--recovery);
+    }
+
+    /* Sections */
+    section {
+      padding: 76px 0;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 36px;
+    }
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+      transform: translateY(-3px);
+    }
+
+    .f-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--strain);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Comparison Banner */
+    .hardware-box {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 38px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .spec-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .spec-row span {
+      color: var(--muted);
+    }
+
+    /* Membership / Preorder CTA */
+    .cta-box {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 48px 24px;
+    }
+
+    .waitlist-form {
+      display: flex;
+      max-width: 460px;
+      margin: 24px auto 0;
+      gap: 10px;
+    }
+
+    input[type="email"] {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+
+    input[type="email"]:focus {
+      outline: none;
+      border-color: var(--recovery);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .hardware-box {
+        grid-template-columns: 1fr;
+      }
+      .nav-links a:not(.btn) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .waitlist-form {
+        flex-direction: column;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body>
 
-  <div class="flex min-h-screen">
-    <!-- Sidebar -->
-    <aside class="w-64 bg-[#0f172a] text-slate-300 flex-shrink-0 flex flex-col">
-      <!-- Brand -->
-      <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-800">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white shadow">
-          <i class="fa-solid fa-heart-pulse text-lg"></i>
-        </div>
-        <div>
-          <span class="text-white text-lg font-bold tracking-tight block leading-none">HealthPulse</span>
-          <span class="text-[11px] text-emerald-400 font-medium">Muhammad Adhinan</span>
-        </div>
-      </div>
-
-      <!-- Navigation -->
-      <nav class="flex-1 px-4 py-6 space-y-6">
-        <!-- Main Menu -->
-        <div>
-          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-3">
-            Health Monitoring
-          </p>
-          <ul class="space-y-1.5" id="sidebar-nav">
-            <li>
-              <a href="#" class="nav-item active flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-emerald-600 text-white font-medium transition">
-                <i class="fa-solid fa-chart-line w-5 text-center"></i>
-                <span>Vitals Overview</span>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition">
-                <i class="fa-solid fa-bed-pulse w-5 text-center"></i>
-                <span>Patients</span>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition">
-                <i class="fa-solid fa-stethoscope w-5 text-center"></i>
-                <span>Consultations</span>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition">
-                <i class="fa-solid fa-pills w-5 text-center"></i>
-                <span>Medications</span>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition">
-                <i class="fa-solid fa-file-medical w-5 text-center"></i>
-                <span>Lab Reports</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Analytics & Admin -->
-        <div>
-          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-3">
-            Diagnostics &amp; Admin
-          </p>
-          <ul class="space-y-1.5">
-            <li>
-              <a href="#" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition">
-                <i class="fa-solid fa-notes-medical w-5 text-center"></i>
-                <span>Health Analytics</span>
-              </a>
-            </li>
-            <li>
-              <a href="#" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition">
-                <i class="fa-solid fa-sliders w-5 text-center"></i>
-                <span>Device Settings</span>
-              </a>
-            </li>
-          </ul>
-        </div>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        GRAPHX <span style="color: var(--recovery);">PULSE</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#telemetry">Biomarkers</a>
+        <a href="#band">The Strap</a>
+        <a href="#join" class="btn btn-primary" style="padding: 9px 18px;">Join Beta</a>
       </nav>
+    </div>
+  </header>
 
-      <!-- Footer Owner Badge -->
-      <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
-        <p class="font-semibold text-slate-200">Muhammad Adhinan</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Health Monitoring System</p>
+  <main>
+    <!-- Hero + Live App Preview -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="tag-pill">Screenless Graphene Performance Strap</span>
+          <h1>Train at your true physiological limit.</h1>
+          <p>
+            Unlike optical green-LED wristbands that lose accuracy during heavy sweat and sprints, GRAPHX Pulse uses skin-conformable graphene sensors to track continuous HRV, sweat lactate, and recovery 24/7.
+          </p>
+          <div class="hero-cta">
+            <a href="#join" class="btn btn-primary">Reserve Early Access</a>
+            <a href="#telemetry" class="btn btn-ghost">Explore Sensor Tech</a>
+          </div>
+          <div class="band-specs">
+            <div>
+              <strong>14 Days</strong>
+              <span>Battery per charge</span>
+            </div>
+            <div>
+              <strong>0 Optical Drift</strong>
+              <span>Direct epidermal contact</span>
+            </div>
+            <div>
+              <strong>Sweat + HRV</strong>
+              <span>Dual-mode sensing</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHOOP-Inspired Companion App Card -->
+        <div class="app-shell" aria-label="Interactive Fitness App Preview">
+          <div class="app-top">
+            <div>
+              <div style="font-weight: 800; font-size: 1rem;">TODAY'S READINESS</div>
+              <div class="mono" style="font-size: 0.74rem; color: var(--muted);">GRAPHX BAND • 98% BATTERY</div>
+            </div>
+            <span class="band-status">&#9679; SYNCED</span>
+          </div>
+
+          <!-- Interactive State Switcher -->
+          <div class="mode-pills" role="tablist" aria-label="Simulate athlete state">
+            <button class="mode-btn active" data-mode="peak">Peak Recovery</button>
+            <button class="mode-btn" data-mode="hiit">HIIT Session</button>
+            <button class="mode-btn" data-mode="fatigue">Overreached</button>
+          </div>
+
+          <!-- 3 Circular Gauges: Recovery, Strain, Sleep -->
+          <div class="rings-row">
+            <div class="ring-card">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 84 84">
+                  <circle class="ring-bg" cx="42" cy="42" r="34"></circle>
+                  <circle id="recRing" class="ring-progress" cx="42" cy="42" r="34" stroke="#10b981" stroke-dasharray="213.6" stroke-dashoffset="25"></circle>
+                </svg>
+                <div class="ring-val" id="recVal" style="color: #10b981;">88%</div>
+              </div>
+              <div class="ring-title">Recovery</div>
+            </div>
+
+            <div class="ring-card">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 84 84">
+                  <circle class="ring-bg" cx="42" cy="42" r="34"></circle>
+                  <circle id="strRing" class="ring-progress" cx="42" cy="42" r="34" stroke="#38bdf8" stroke-dasharray="213.6" stroke-dashoffset="75"></circle>
+                </svg>
+                <div class="ring-val" id="strVal" style="color: #38bdf8;">14.2</div>
+              </div>
+              <div class="ring-title">Day Strain</div>
+            </div>
+
+            <div class="ring-card">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 84 84">
+                  <circle class="ring-bg" cx="42" cy="42" r="34"></circle>
+                  <circle id="slpRing" class="ring-progress" cx="42" cy="42" r="34" stroke="#a78bfa" stroke-dasharray="213.6" stroke-dashoffset="18"></circle>
+                </svg>
+                <div class="ring-val" id="slpVal" style="color: #a78bfa;">92%</div>
+              </div>
+              <div class="ring-title">Sleep Perf.</div>
+            </div>
+          </div>
+
+          <!-- Graphene Biomarkers -->
+          <div class="bio-metrics">
+            <div class="bio-item">
+              <div>
+                <span>HRV (RMSSD)</span>
+                <strong class="mono" id="hrvVal">94 ms</strong>
+              </div>
+              <span class="delta" id="hrvDelta">+12%</span>
+            </div>
+            <div class="bio-item">
+              <div>
+                <span>Sweat Lactate</span>
+                <strong class="mono" id="lacVal">1.2 mmol/L</strong>
+              </div>
+              <span class="delta" id="lacTag">Aerobic</span>
+            </div>
+            <div class="bio-item">
+              <div>
+                <span>Resting HR</span>
+                <strong class="mono" id="rhrVal">48 bpm</strong>
+              </div>
+              <span class="delta">-3 bpm</span>
+            </div>
+            <div class="bio-item">
+              <div>
+                <span>Hydration Shift</span>
+                <strong class="mono" id="hydVal">Optimal</strong>
+              </div>
+              <span class="delta">Na+ Balanced</span>
+            </div>
+          </div>
+        </div>
       </div>
-    </aside>
+    </section>
 
-    <!-- Main Content Wrapper -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header -->
-      <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between gap-4">
-        <!-- Search Bar -->
-        <div class="relative w-full max-w-md">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Search patients, ID, condition or vitals..."
-            class="w-full pl-10 pr-4 py-2 bg-slate-100/80 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
-          />
+    <!-- Graphene Sensor Capabilities -->
+    <section id="telemetry">
+      <div class="container">
+        <div class="section-head">
+          <h2>Beyond Optical Wristbands</h2>
+          <p>Conventional PPG sensors struggle with motion artifacts and skin tone variance. Our woven graphene interface reads electrical and biochemical signals directly from the epidermis.</p>
         </div>
 
-        <!-- Right Controls -->
-        <div class="flex items-center gap-5">
-          <!-- Date Pill -->
-          <div class="hidden sm:flex items-center gap-2 bg-slate-100 text-slate-600 text-xs font-medium px-3.5 py-2 rounded-lg">
-            <i class="fa-regular fa-calendar text-slate-400"></i>
-            <span>Tue, Dec 1, 2026</span>
-          </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <span class="f-tag">01 • Lactate Threshold</span>
+            <h3>Real-Time Sweat Lactate</h3>
+            <p>Microfluidic graphene FET channels measure lactate accumulation during tempo runs and intervals—pinpointing your exact anaerobic threshold without finger-prick blood tests.</p>
+          </article>
 
-          <!-- Notification Bell -->
-          <button class="relative text-slate-500 hover:text-slate-700 transition" aria-label="Health Alerts">
-            <i class="fa-regular fa-bell text-lg"></i>
-            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-rose-500 rounded-full"></span>
-          </button>
+          <article class="feature-card">
+            <span class="f-tag">02 • Motion-Immune HRV</span>
+            <h3>Dry Epidermal ECG</h3>
+            <p>Ultra-flexible laser-induced graphene weaves maintain continuous skin contact during kettlebell swings, cycling sprints, and swimming.</p>
+          </article>
 
-          <!-- User Profile -->
-          <div class="flex items-center gap-2.5 cursor-pointer">
-            <img
-              src="https://pravatar.cc"
-              alt="Muhammad Adhinan"
-              class="w-9 h-9 rounded-full object-cover border border-slate-200"
-            />
-            <span class="hidden md:inline text-sm font-medium text-slate-700">Muhammad Adhinan</span>
-            <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
-          </div>
+          <article class="feature-card">
+            <span class="f-tag">03 • Electrolyte Loss</span>
+            <h3>Sweat Rate &amp; Sodium Tracking</h3>
+            <p>Receive personalized intra-workout hydration alerts based on real-time sweat sodium concentration and fluid loss rate.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="f-tag">04 • Sleep Architecture</span>
+            <h3>Autonomic Sleep Staging</h3>
+            <p>High-resolution beat-to-beat cardiac intervals paired with skin thermoregulation map REM, slow-wave sleep, and overnight recovery debt.</p>
+          </article>
         </div>
-      </header>
+      </div>
+    </section>
 
-      <!-- Page Body -->
-      <main class="flex-1 p-8 space-y-6">
-        <!-- Title Row -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <!-- Band Hardware Specs -->
+    <section id="band" style="padding-top: 10px;">
+      <div class="container">
+        <div class="hardware-box">
           <div>
-            <h1 class="text-2xl font-bold text-slate-900">Health Monitoring Overview</h1>
-            <p class="text-sm text-slate-500 mt-1">
-              Welcome back, <span class="font-semibold text-slate-700">Muhammad Adhinan</span>! Here is the real-time patient vitals and wellness summary.
+            <span class="tag-pill" style="margin-bottom: 14px;">Zero Distractions</span>
+            <h2>Designed to disappear on your wrist.</h2>
+            <p style="color: var(--muted); margin-top: 10px;">
+              No notifications, no glowing screen at night—just an antimicrobial graphene-infused knit strap with a snap-on charging pack so you never take it off.
             </p>
+            <div class="spec-list">
+              <div class="spec-row"><span>Sensor Array</span><strong>Dry LIG ECG + Microfluidic G-FET</strong></div>
+              <div class="spec-row"><span>Water Resistance</span><strong>IP68 / 10 ATM (Swim &amp; Sauna Ready)</strong></div>
+              <div class="spec-row"><span>Weight</span><strong>19 grams (including strap)</strong></div>
+              <div class="spec-row"><span>Connectivity</span><strong>BLE 5.4 • Apple Health &amp; Strava Sync</strong></div>
+            </div>
           </div>
-          <button
-            id="openModalBtn"
-            class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition"
-          >
-            <i class="fa-solid fa-plus text-xs"></i>
-            <span>Log Patient Vitals</span>
-          </button>
+
+          <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: 28px; text-align: center;">
+            <div class="mono" style="font-size: 0.78rem; color: var(--recovery); margin-bottom: 10px;">CROSS-SECTION ARCHITECTURE</div>
+            <svg width="220" height="170" viewBox="0 0 220 170" fill="none" aria-label="Layered graphene band diagram">
+              <rect x="20" y="20" width="180" height="24" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="110" y="36" fill="#f8fafc" font-size="10" font-family="sans-serif" text-anchor="middle" font-weight="bold">Breathable Knit Exterior</text>
+
+              <rect x="30" y="56" width="160" height="24" rx="8" fill="#132a24" stroke="#10b981" stroke-width="1.5"/>
+              <text x="110" y="72" fill="#10b981" font-size="10" font-family="sans-serif" text-anchor="middle" font-weight="bold">Low-Power BLE &amp; AFE Core</text>
+
+              <rect x="40" y="92" width="140" height="24" rx="8" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/>
+              <text x="110" y="108" fill="#c4b5fd" font-size="10" font-family="sans-serif" text-anchor="middle" font-weight="bold">Microfluidic Sweat Channel</text>
+
+              <rect x="25" y="128" width="170" height="24" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+              <text x="110" y="144" fill="#ecfdf5" font-size="10" font-family="sans-serif" text-anchor="middle" font-weight="bold">Skin-Contact Graphene Array</text>
+            </svg>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <!-- 6 Health KPI Cards -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-          <!-- Monitored Patients -->
-          <div class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
-            <div class="flex items-start justify-between">
-              <span class="text-xs font-medium text-slate-500 leading-tight">Monitored<br />Patients</span>
-              <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
-                <i class="fa-solid fa-hospital-user"></i>
-              </span>
-            </div>
-            <div class="mt-3">
-              <p id="totalPatientsCount" class="text-2xl font-bold text-slate-900">15</p>
-              <p class="text-xs font-medium text-emerald-600 mt-1">
-                <i class="fa-solid fa-arrow-up text-[10px]"></i> +4 admitted today
-              </p>
-            </div>
-          </div>
+    <!-- Waitlist CTA -->
+    <section id="join">
+      <div class="container">
+        <div class="cta-box">
+          <span class="tag-pill">Athlete &amp; Coach Early Access</span>
+          <h2>Unlock graphene-grade biometric coaching.</h2>
+          <p style="color: var(--muted); max-width: 520px; margin: 10px auto 0;">
+            Join the Q3 athlete pilot batch to receive the GRAPHX Pulse strap and 12 months of performance analytics.
+          </p>
+          <form class="waitlist-form" id="waitlistForm">
+            <input type="email" id="athleteEmail" placeholder="Enter your email address" required />
+            <button type="submit" class="btn btn-primary">Request Invite</button>
+          </form>
+          <p id="waitlistMsg" style="margin-top: 12px; font-size: 0.86rem; color: var(--recovery); font-weight: 600;" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-          <!-- Avg Heart Rate -->
-          <div class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
-            <div class="flex items-start justify-between">
-              <span class="text-xs font-medium text-slate-500 leading-tight">Avg. Heart<br />Rate</span>
-              <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm">
-                <i class="fa-solid fa-heart-pulse"></i>
-              </span>
-            </div>
-            <div class="mt-3">
-              <p class="text-2xl font-bold text-slate-900">74 <span class="text-xs font-normal text-slate-500">bpm</span></p>
-              <p class="text-xs font-medium text-emerald-600 mt-1">Normal resting range</p>
-            </div>
-          </div>
+  <footer>
+    <div class="container footer-row">
+      <span>&copy; 2026 GRAPHX Pulse Inc. Fitness Wearable UI Concept.</span>
+      <span class="mono" style="font-size: 0.78rem;">2D NANOMATERIAL SPORTS TELEMETRY</span>
+    </div>
+  </footer>
 
-          <!-- Avg SpO2 -->
-          <div class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
-            <div class="flex items-start justify-between">
-              <span class="text-xs font-medium text-slate-500 leading-tight">Blood Oxygen<br />(SpO2)</span>
-              <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm">
-                <i class="fa-solid fa-lungs"></i>
-              </span>
-            </div>
-            <div class="mt-3">
-              <p class="text-2xl font-bold text-slate-900">98.2%</p>
-              <p class="text-xs font-medium text-emerald-600 mt-1">Optimal saturation</p>
-            </div>
+  <script>
+    const modes = {
+      peak: {
+        rec: 88, recColor: "#10b981",
+        str: "14.2", strPct: 68,
+        slp: 92,
+        hrv: "94 ms", hrvDelta: "+12%",
+        lac: "1.2 mmol/L", lacTag: "Aerobic",
+        rhr: "48 bpm", hyd: "Optimal"
+      },
+      hiit: {
+        rec: 64, recColor: "#f59e0b",
+        str: "18.9", strPct: 90,
+        slp: 81,
+        hrv: "61 ms", hrvDelta: "-8%",
+        lac: "6.4 mmol/L", lacTag: "Threshold",
+        rhr: "52 bpm", hyd: "-0.6 L Loss"
+      },
+      fatigue: {
+        rec: 31, recColor: "#ef4444",
+        str: "6.1", strPct: 30,
+        slp: 58,
+        hrv: "38 ms", hrvDelta: "-29%",
+        lac: "1.9 mmol/L", lacTag: "Rest Advised",
+        rhr: "61 bpm", hyd: "Low Na+"
+      }
+    };
 
+    const circumference = 2 * Math.PI * 34; // ~213.6
+
+    function setRing(el, percent) {
+      const offset = circumference - (percent / 100) * circumference;
+      el.style.strokeDashoffset = offset;
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const m = modes[btn.dataset.mode];
+        const recRing = document.getElementById("recRing");
+        const recVal = document.getElementById("recVal");
+
+        recRing.style.stroke = m.recColor;
+        recVal.style.color = m.recColor;
+        recVal.textContent = `${m.rec}%`;
+        setRing(recRing, m.rec);
+
+        document.getElementById("strVal").textContent = m.str;
+        setRing(document.getElementById("strRing"), m.strPct);
+
+        document.getElementById("slpVal").textContent = `${m.slp}%`;
+        setRing(document.getElementById("slpRing"), m.slp);
+
+        document.getElementById("hrvVal").textContent = m.hrv;
+        document.getElementById("hrvDelta").textContent = m.hrvDelta;
+        document.getElementById("lacVal").textContent = m.lac;
+        document.getElementById("lacTag").textContent = m.lacTag;
+        document.getElementById("rhrVal").textContent = m.rhr;
+        document.getElementById("hydVal").textContent = m.hyd;
+      });
+    });
+
+    document.getElementById("waitlistForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("athleteEmail").value;
+      document.getElementById("waitlistMsg").textContent =
+        `Invite reserved for ${email}. Check your inbox for beta onboarding details.`;
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
