@@ -1,0 +1,11 @@
+---
+- name: Nginx Play
+  hosts: all
+  become: true
+  tasks:
+    - name: Ensure nginx is installed
+      apt:
+        name: nginx
+        state: present
+        update_cache: true
+
