@@ -1,63 +1,59 @@
-# Automated Nginx Website Deployment with Ansible on AWS EC2
+# Multi-Server Website Deployment with Ansible
 
-Deploying a website to multiple AWS EC2 servers at once using Ansible from a single controller node.
+Deploy a website to multiple AWS EC2 servers with a single command using Ansible.
 
 ## Overview
-An Ansible controller (EC2) connects over SSH to two managed servers (ServerA and ServerB). One playbook installs Nginx and deploys the website to both servers with a single command.
+An Ansible controller (EC2) manages two web servers (ServerA and ServerB) over SSH. One playbook installs Nginx, starts the service, and deploys the website to both servers at once. No agent needs to be installed on the servers.
 
 ## Architecture
 ```
 Ansible Controller (EC2)
-        |-- ServerA (172.31.8.76)
-        |-- ServerB (172.31.8.88)
+        |  SSH
+        |---> ServerA (EC2) - Nginx + website
+        |---> ServerB (EC2) - Nginx + website
 ```
 
 ## Tech Stack
-- Ansible
-- AWS EC2 (Ubuntu)
-- Nginx
-- Git and GitHub
-- HTML and CSS
+Ansible, AWS EC2 (Ubuntu), Nginx, Git and GitHub
 
 ## Project Structure
 | File | Purpose |
 |------|---------|
 | `ansible.cfg` | Default settings: inventory path, remote user, privilege escalation |
-| `inventory.ini` | List of managed hosts (ServerA, ServerB) |
+| `inventory.ini` | List of managed servers (ServerA, ServerB) |
 | `playbook.yml` | Installs Nginx, starts the service, copies the website |
 | `index.html` | The website deployed to both servers |
 
 ## What the Playbook Does
-1. Installs Nginx using the apt module
+1. Installs Nginx (`apt`, with cache update)
 2. Starts and enables the Nginx service
 3. Copies `index.html` to the web root with the right owner and permissions
 
 ## How to Run
-```bash
-# Clone the repository
-git clone https://github.com/Adinan01/ansible-playbook.git
-cd ansible-playbook
-
-# Test connectivity to all servers
-ansible all -i inventory.ini -m ping
-
-# Run the playbook
-ansible-playbook playbook.yml
-```
-Then open the public IP of ServerA or ServerB in a browser to see the website.
-
-## Screenshots
-Add your screenshots here:
-- Ansible ping output (SUCCESS / pong)
-- Playbook run with PLAY RECAP
-- Website running on ServerA and ServerB
+1. Launch 3 EC2 instances: 1 controller, 2 managed servers
+2. Install Ansible on the controller
+3. Set up SSH key access from the controller to both servers
+4. Clone this repo on the controller:
+   ```bash
+   git clone https://github.com/Adinan01/ansible-playbook.git
+   cd ansible-playbook
+   ```
+5. Update `inventory.ini` with your servers' IPs
+6. Test connectivity:
+   ```bash
+   ansible all -i inventory.ini -m ping
+   ```
+7. Run the playbook:
+   ```bash
+   ansible-playbook playbook.yml
+   ```
+8. Open each server's public IP in a browser to see the site
 
 ## Key Learnings
-- Agentless configuration management over SSH
-- Writing inventory files and idempotent playbooks
-- Privilege escalation with `become`
-- Managing multiple servers from one controller
+- Ansible is agentless and works over SSH
+- One controller can configure many servers consistently
+- Playbooks are idempotent: running them again changes nothing if the state is already correct
 
 ## Author
-**Muhammad Adhinan**, Aspiring DevOps Engineer
-[LinkedIn](https://www.linkedin.com/in/muhammad-adhinan-5107283aa/) | [GitHub](https://github.com/Adinan01)
+Muhammad Adhinan
+[GitHub](https://github.com/Adinan01) | [LinkedIn](https://www.linkedin.com/in/muhammad-adhinan-5107283aa/)
