@@ -1,0 +1,133 @@
+---
+- name: Facts Play
+  hosts: all
+  become: true
+  vars:
+    site_title: "Apple Sample"
+    headline: "iPhone Pro"
+    tagline: "Built for what comes next."
+
+  tasks:
+    - name: Install nginx and git on Debian Servers
+      apt:
+        name:
+          - nginx
+          - git
+        update_cache: true
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: Install nginx and git on RedHat servers
+      dnf:
+        name:
+          - nginx
+          - git
+      when: ansible_facts['os_family'] == "RedHat"
+
+    - name: Deploy custom index.html page
+      copy:
+        dest: "{{ '/usr/share/nginx/html/index.html' if ansible_facts['os_family'] == 'RedHat' else '/var/www/html/index.html' }}"
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>{{ site_title | default('Apple Sample') }}</title>
+            <style>
+              :root {
+                --bg-top: #1d1d1f;
+                --bg-bottom: #000000;
+                --text: #f5f5f7;
+                --muted: #a1a1a6;
+                --blue: #2997ff;
+              }
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body {
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+                color: var(--text);
+                min-height: 100vh;
+                background:
+                  radial-gradient(ellipse at 50% 20%, rgba(41,151,255,.25), transparent 55%),
+                  linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+                display: flex;
+                flex-direction: column;
+              }
+              nav {
+                display: flex;
+                justify-content: center;
+                gap: 32px;
+                padding: 16px;
+                font-size: 13px;
+                background: rgba(29,29,31,.72);
+                backdrop-filter: blur(20px);
+              }
+              nav a { color: var(--muted); text-decoration: none; }
+              nav a:hover, nav a:focus-visible { color: var(--text); }
+              nav svg { width: 16px; height: 16px; fill: var(--text); }
+              main {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 64px 24px;
+              }
+              .monogram { width: 72px; height: 72px; fill: var(--text); margin-bottom: 24px; }
+              h1 { font-size: clamp(40px, 8vw, 80px); font-weight: 700; letter-spacing: -0.02em; }
+              p.tagline { font-size: clamp(18px, 3vw, 28px); color: var(--muted); margin: 16px 0 32px; }
+              .buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+              .btn {
+                padding: 12px 28px;
+                border-radius: 980px;
+                font-size: 17px;
+                text-decoration: none;
+              }
+              .btn.primary { background: var(--blue); color: #fff; }
+              .btn.secondary { border: 1px solid var(--blue); color: var(--blue); }
+              footer { padding: 24px; text-align: center; font-size: 12px; color: var(--muted); }
+            </style>
+          </head>
+          <body>
+            <nav>
+              <!-- Simple apple-shaped monogram (SVG) -->
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.700 2.400 2.900 2.300 1.200 0 1.600-.7 3-.7s1.800.7 3 .7c1.300 0 2.100-1.100 2.800-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.500-1-2.500-3.700zM14.200 5.900c.6-.8 1.100-1.800.9-2.900-.9 0-2 .6-2.700 1.400-.6.700-1.100 1.800-.9 2.800 1 .1 2-.5 2.700-1.300z"/></svg>
+              <a href="#">Store</a>
+              <a href="#">Mac</a>
+              <a href="#">iPad</a>
+              <a href="#">iPhone</a>
+              <a href="#">Support</a>
+            </nav>
+
+            <main>
+              <svg class="monogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.700 2.400 2.900 2.300 1.200 0 1.600-.7 3-.7s1.800.7 3 .7c1.300 0 2.100-1.100 2.800-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.500-1-2.500-3.700zM14.200 5.900c.6-.8 1.100-1.800.9-2.900-.9 0-2 .6-2.700 1.400-.6.700-1.100 1.800-.9 2.800 1 .1 2-.5 2.700-1.300z"/></svg>
+              <h1>{{ headline | default('iPhone Pro') }}</h1>
+              <p class="tagline">{{ tagline | default('Built for what comes next.') }}</p>
+              <div class="buttons">
+                <a class="btn primary" href="#">Buy</a>
+                <a class="btn secondary" href="#">Learn more</a>
+              </div>
+            </main>
+
+            <footer>
+              Deployed by Ansible on {{ ansible_hostname }} &middot; {{ ansible_date_time.date }}
+            </footer>
+          </body>
+          </html>
+      notify: Restart nginx
+
+    - name: Start and Enable nginx
+      service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart nginx
+      service:
+        name: nginx
+        state: restarted
+

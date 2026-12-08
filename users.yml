@@ -1,0 +1,33 @@
+- name: nginx Play
+  hosts: all
+  vars:
+    group_name:
+      - devops
+      - testing
+      - intern
+    shell: /bin/bash
+    suplementry_group:
+      - admin
+      - devops
+    usernames:
+      - salman
+      - adinan
+      - saluu
+  tasks:
+    - name: Ensure group "devops" exists
+      ansible.builtin.group:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ group_name }}"
+    - name: Add the user 
+      ansible.builtin.user:
+        name: "{{ item }}"
+        shell: "{{ shell }}"
+        groups: "{{ suplementry_group }}"
+        append: yes
+        create_home: yes
+      loop: "{{ usernames }}"
+
+    - name: debug
+      debug:
+        msg: "{{ usernames[1] }}"

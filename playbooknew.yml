@@ -1,0 +1,8 @@
+---
+- name: Roles Example Play
+  hosts: all
+  become: true
+
+  roles:
+    - nginx
+

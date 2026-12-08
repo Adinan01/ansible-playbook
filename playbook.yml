@@ -1,13 +1,11 @@
----
 - name: Nginx Play
-  hosts: all
+  hosts: all        # Replace 'all' with your inventory group/host if needed
   become: true
   tasks:
-    - name: Ensure nginx is installed
+    - name: Install nginx
       apt:
         name: nginx
         state: present
-        update_cache: true
 
     - name: Ensure nginx service is started and enabled
       service:
@@ -15,11 +13,14 @@
         state: started
         enabled: true
 
-    - name: Copy file with owner and permissions
+    - name: Copy index.html to hosts
       copy:
-        src: index.html
-        dest: /var/www/html/index.html
+        src: "{{ item }}"
+        dest: "/var/www/html/{{ item }}"
         owner: www-data
         group: www-data
         mode: '0644'
-
+      loop:
+        - index.html
+        - style.css
+        - script.js
